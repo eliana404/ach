@@ -323,10 +323,10 @@ func encodeResponse(ctx context.Context, w http.ResponseWriter, response interfa
 
 // encodeTextResponse will marshal response into the HTTP Response
 // This method is designed text/plain content-types and expects response
-// to be an io.Reader.
+// to be an io.Reader of Nacha file contents, which ach.Writer encodes as ISO-8859-1.
 func encodeTextResponse(ctx context.Context, w http.ResponseWriter, response interface{}) error {
 	if r, ok := response.(io.Reader); ok {
-		w.Header().Set("Content-Type", "text/plain")
+		w.Header().Set("Content-Type", "text/plain; charset=ISO-8859-1")
 		w.WriteHeader(http.StatusOK)
 		_, err := io.Copy(w, r)
 		return err

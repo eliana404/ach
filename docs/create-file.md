@@ -125,3 +125,9 @@ Our ACH HTTP server also handles [uploading raw ACH files](https://moov-io.githu
 
 
 Note: The server reads a body that is not valid JSON as a Nacha formatted file. We recommend that you set `Content-Type: text/plain`.
+
+### Character encoding
+
+Set the `charset` of a raw file to the encoding of the bytes that you send, such as `Content-Type: text/plain; charset=ISO-8859-1` or `Content-Type: text/plain; charset=utf-8`. The server decodes the file with that charset. If there is no charset, or the server does not know it, the server detects the encoding from the first 1,024 bytes. Detection can be wrong for a file that has characters outside ASCII.
+
+`GET /files/{fileID}/contents` returns ISO-8859-1 bytes with `Content-Type: text/plain; charset=ISO-8859-1`. Send the same `Content-Type` when you upload those bytes again.

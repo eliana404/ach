@@ -25,6 +25,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"mime"
 	"net/http"
 	"os"
 	"strings"
@@ -40,6 +41,8 @@ import (
 	"github.com/go-kit/kit/metrics/prometheus"
 	"github.com/gorilla/mux"
 	stdprometheus "github.com/prometheus/client_golang/prometheus"
+	"golang.org/x/text/encoding/charmap"
+	"golang.org/x/text/encoding/ianaindex"
 )
 
 var (
@@ -123,7 +126,6 @@ func createFileEndpoint(s Service, r Repository, logger log.Logger) endpoint.End
 }
 
 func decodeCreateFileRequest(_ context.Context, request *http.Request) (interface{}, error) {
-	var r io.Reader
 	req := createFileRequest{
 		File:      ach.NewFile(),
 		requestID: moovhttp.GetRequestID(request),
@@ -149,8 +151,7 @@ func decodeCreateFileRequest(_ context.Context, request *http.Request) (interfac
 		req.parseError = err
 	} else {
 		// Attempt parsing body as an ACH File
-		r = bytes.NewReader(bs)
-		achReader := ach.NewReader(r)
+		achReader := newNachaReader(bs, request.Header.Get("Content-Type"))
 		achReader.SetValidation(req.validateOpts)
 
 		f, err := achReader.Read()
@@ -167,6 +168,23 @@ func decodeCreateFileRequest(_ context.Context, request *http.Request) (interfac
 	}
 
 	return req, nil
+}
+
+// newNachaReader returns a Reader for a raw Nacha request body. It decodes the body with the
+// charset in contentType. If there is no charset, or it is unknown, the Reader detects the encoding.
+func newNachaReader(body []byte, contentType string) *ach.Reader {
+	var r io.Reader = bytes.NewReader(body)
+
+	// ach.Reader uses the HTML charset labels, which decode ISO-8859-1 as windows-1252. Those
+	// encodings differ for bytes 0x80 to 0x9F, so decode ISO-8859-1 here.
+	if _, params, err := mime.ParseMediaType(contentType); err == nil {
+		enc, err := ianaindex.IANA.Encoding(params["charset"])
+		if err == nil && enc == charmap.ISO8859_1 {
+			r = enc.NewDecoder().Reader(r)
+			contentType = "text/plain; charset=utf-8"
+		}
+	}
+	return ach.NewReaderWithContentType(r, contentType)
 }
 
 const defaultMaxBodySize int64 = 10 * 1024 * 1024 // 10MB
@@ -888,7 +906,7 @@ func decodeSegmentFileRequest(_ context.Context, r *http.Request) (interface{}, 
 			}
 		}
 	} else {
-		ff, err := ach.NewReader(bytes.NewReader(bs)).Read()
+		ff, err := newNachaReader(bs, r.Header.Get("Content-Type")).Read()
 		if err != nil {
 			return nil, badRequest(fmt.Errorf("segment file: reading file: %w", err))
 		}

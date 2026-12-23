@@ -474,7 +474,7 @@ func TestFiles__getFileContentsEndpoint(t *testing.T) {
 	w.Flush()
 
 	require.Equal(t, http.StatusOK, w.Code)
-	require.Equal(t, "text/plain", w.Header().Get("content-type"))
+	require.Equal(t, "text/plain; charset=ISO-8859-1", w.Header().Get("content-type"))
 
 	require.Contains(t, w.Body.String(), "121042880000007")
 

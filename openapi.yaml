@@ -92,7 +92,9 @@ paths:
         - $ref: "#/components/parameters/UnequalServiceClassCode"
         - $ref: "#/components/parameters/UnorderedBatchNumbers"
       requestBody:
-        description: Content of the ACH file (in json or raw text)
+        description: |
+          Content of the ACH file (in json or raw text).
+          For raw text, set the `charset` in the `Content-Type` header to the encoding of the file, such as `text/plain; charset=ISO-8859-1`. Without a charset, the server detects the encoding.
         required: true
         content:
           text/plain:
@@ -182,7 +184,9 @@ paths:
         - $ref: "#/components/parameters/UnequalServiceClassCode"
         - $ref: "#/components/parameters/UnorderedBatchNumbers"
       requestBody:
-        description: Content of the ACH file (in json or raw text)
+        description: |
+          Content of the ACH file (in json or raw text).
+          For raw text, set the `charset` in the `Content-Type` header to the encoding of the file, such as `text/plain; charset=ISO-8859-1`. Without a charset, the server detects the encoding.
         required: true
         content:
           text/plain:
@@ -339,7 +343,9 @@ paths:
         - $ref: "#/components/parameters/UnequalServiceClassCode"
         - $ref: "#/components/parameters/UnorderedBatchNumbers"
       requestBody:
-        description: Content of the ACH file (in json or raw text)
+        description: |
+          Content of the ACH file (in json or raw text).
+          For raw text, set the `charset` in the `Content-Type` header to the encoding of the file, such as `text/plain; charset=ISO-8859-1`. Without a charset, the server detects the encoding.
         required: true
         content:
           text/plain:
@@ -416,6 +422,7 @@ paths:
       summary: Get File Contents
       description: |
         Assembles the existing File (batches and controls) records, computes sequence numbers and totals. Returns plaintext file.
+        The response has ISO-8859-1 bytes and the header `Content-Type: text/plain; charset=ISO-8859-1`.
       operationId: getFileContents
       parameters:
         - name: X-Request-ID
@@ -853,6 +860,7 @@ paths:
         description: |
           ACH file in Nacha format, or a JSON object with the ACH file in the `file` field and optional `opts` and `validateOpts` fields.
           The request needs a file. A missing or empty body, or a JSON object without a `file` field, returns a 400 response.
+          For raw text, set the `charset` in the `Content-Type` header to the encoding of the file, such as `text/plain; charset=ISO-8859-1`. Without a charset, the server detects the encoding.
         required: true
         content:
           text/plain:

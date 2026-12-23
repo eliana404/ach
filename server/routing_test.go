@@ -145,7 +145,7 @@ func TestEncodeTextResponse(t *testing.T) {
 		t.Errorf("got %q", v)
 	}
 
-	if v := w.Header().Get("content-type"); v != "text/plain" {
+	if v := w.Header().Get("content-type"); v != "text/plain; charset=ISO-8859-1" {
 		t.Errorf("got %q", v)
 	}
 }
